@@ -1,4 +1,4 @@
-# BSI Workload Portal (prototype) - Inova Global
+# BSI Workload Portal (prototype) - Inova Global Ltd
 
 Single-page web app. The user drops the raw workload export (.xlsx/.csv); everything is processed in the browser - no server, nothing uploaded.
 
