@@ -1,0 +1,6 @@
+t=open('template.html',encoding='utf-8').read()
+x=open('../node_modules/xlsx/dist/xlsx.full.min.js',encoding='utf-8').read().replace('</script','<\\/script')
+r=open('ref.json',encoding='utf-8').read()
+a=open('app.js',encoding='utf-8').read()
+t=t.replace('/*__XLSX__*/',x).replace('/*__REF__*/null',r).replace('/*__APP__*/',a)
+open('BSI_Workload_Portal.html','w',encoding='utf-8').write(t); print(len(t)/1e6,'MB')

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BSI Workload Portal · Inova Global</title>
+<style>
+.viz-root{color-scheme:light;--surface:#fff;--page:#f4f6f9;--text:#191919;--muted:#666;--line:#e3e6eb;--hdr:#1f3a5f;--accent:#257de0;
+ --s1:#257de0;--s2:#00b894;--s3:#f47230;--good:#008a17;--bad:#d03b3b;--chip:#eef3fb}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#222;--page:#191919;--text:#efefef;--muted:#9c9c9c;--line:#383838;--hdr:#9dc8f7;--accent:#338ced;--s1:#338ced;--s2:#00a888;--s3:#e76624;--good:#0aac23;--bad:#eb6263;--chip:#2b3444}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.viz-root{background:var(--page);color:var(--text);min-height:100vh}
+header{background:var(--hdr);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+@media (prefers-color-scheme:dark){header{color:#191919}}
+header b{font-size:17px}header span{font-size:12px;opacity:.8}
+.wrap{max-width:1240px;margin:0 auto;padding:20px}
+#upload{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+#upload h1{margin:0 0 4px;font-size:21px;color:var(--hdr)}#upload p.lead{margin:0 0 16px;color:var(--muted)}
+.drops{display:grid;grid-template-columns:2fr 1fr;gap:12px}@media(max-width:760px){.drops{grid-template-columns:1fr}}
+.dz{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;cursor:pointer;transition:.15s}
+.dz:hover,.dz.over{border-color:var(--accent);background:var(--chip)}.dz.has{border-style:solid;border-color:var(--accent)}
+.dz b{display:block;font-size:15px;margin-bottom:2px}.dz small{color:var(--muted)}.dz .fn{margin-top:8px;font-weight:600;color:var(--accent);word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.row label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+input[type=date],select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+button.primary{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.privacy{font-size:12.5px;color:var(--muted);margin-top:12px}.privacy b{color:var(--good)}
+.status{margin-top:12px;font-size:13px}.status.err{color:var(--bad)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
+#upload.compact .drops,#upload.compact .row,#upload.compact .lead,#upload.compact .privacy,#upload.compact h1{display:none}#upload.compact{padding:12px 18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tab.on{background:var(--hdr);color:var(--surface);border-color:var(--hdr)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.filters label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.tile,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tl{color:var(--muted);font-size:12.5px}.tv{font-size:26px;font-weight:650;margin-top:2px}.ts{font-size:12px;color:var(--muted)}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:12px;margin-bottom:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{margin-bottom:12px}.grid .card{margin-bottom:0}
+h2{font-size:15px;margin:0}h3{font-size:13px;margin:12px 0 6px;color:var(--muted)}.cap{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{font-size:12px}.lbl{fill:var(--muted)}.val{fill:var(--text)}.axis{stroke:var(--line)}
+.splitlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:3px}
+#tip{position:fixed;pointer-events:none;background:var(--text);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .1s;z-index:9;max-width:280px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:7px 6px;position:sticky;top:0;background:var(--surface)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}.why{color:var(--muted);font-size:11.5px}.cand{margin-bottom:4px}
+.flag{background:#fde9e1;color:#a43c0c;border-radius:20px;padding:1px 8px;font-size:11.5px}
+.scroll{max-height:560px;overflow:auto}.hide{display:none!important}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head><body><div class="viz-root">
+<header><div><b>BSI Workload Portal</b><br><span>Unbooked jobs · pending reports · workload overview · assessor suggestions</span></div><span>Prototype by Inova Global</span></header>
+<div class="wrap">
+
+<section id="upload">
+ <h1>Upload this week’s export</h1>
+ <p class="lead">Drop the workload export exactly as it comes out of the system (.xlsx or .csv). Add last week’s file too if you want week-on-week changes.</p>
+ <div class="drops">
+  <div class="dz" id="dzCur"><b>This week’s export</b><small>Click or drag the file here – required</small><div class="fn" id="curName"></div><input type="file" id="fCur" accept=".xlsx,.xls,.csv" hidden></div>
+  <div class="dz" id="dzPrev"><b>Last week’s export</b><small>Optional – for changes and upload times</small><div class="fn" id="prevName"></div><input type="file" id="fPrev" accept=".xlsx,.xls,.csv" hidden></div>
+ </div>
+ <div class="row"><label>Report date <input type="date" id="rdate"></label><button class="primary" id="go" disabled>Build my report</button></div>
+ <p class="privacy">🔒 <b>Your data stays on this computer.</b> The file is read by your own browser – nothing is uploaded or stored anywhere.</p>
+ <div class="status" id="status"></div>
+</section>
+
+<section id="results" class="hide">
+ <div class="bar">
+  <div class="tabs"><button class="tab on" data-t="t1">Workload overview</button><button class="tab" data-t="t2">Unbooked jobs</button><button class="tab" data-t="t3">Pending reports</button><button class="tab" data-t="t4">Suggested assessors</button></div>
+  <div><button class="ghost" id="again">Load another file</button> <button class="primary" id="dl">Download Excel</button></div>
+ </div>
+
+ <div class="pane" id="t1">
+  <div class="filters"><label>Year <select id="fy"></select></label><label>Region <select id="fr"></select></label><label>Status <select id="fs"></select></label><label>Scheme <select id="fc"></select></label></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid">
+   <div class="card"><h2>Audit days by month</h2><p class="cap">Split by job status</p><div id="c_month"></div></div>
+   <div class="card"><h2>Audit days by region where the work is delivered</h2><p class="cap">Hover for job counts</p><div id="c_region"></div></div>
+  </div>
+  <div class="grid">
+   <div class="card"><h2>Audit days by scheme</h2><p class="cap">Product scheme codes grouped into families</p><div id="c_scheme"></div></div>
+   <div class="card"><h2>Audit days by audit type</h2><p class="cap">Surveillance, initial, re-certification…</p><div id="c_type"></div>
+    <h2 style="margin-top:16px">How the work is delivered</h2><p class="cap">Share of audit days</p><div id="c_split"></div></div>
+  </div>
+  <div class="card"><h2>Busiest assessors</h2><p class="cap">Done + booked audit days for the current filters</p><div id="c_ass"></div></div>
+ </div>
+
+ <div class="pane hide" id="t2">
+  <div class="tiles" id="uTiles"></div>
+  <div class="grid">
+   <div class="card"><h2>% of days still unbooked, by profit centre</h2><p class="cap">(Unbooked + Addon days) ÷ all planned days</p><div id="uChart"></div></div>
+   <div class="card"><h2>Unbooked summary</h2><p class="cap">Days by status and profit centre</p><div id="uPct"></div></div>
+  </div>
+  <div class="card"><h2>Unbooked jobs starting in the next 90 days</h2><p class="cap">Action list – earliest first</p><div id="uNear"></div></div>
+  <div class="card" id="uNewWrap"><h2>Newly unbooked since last week</h2><p class="cap">Jobs that were not unbooked in last week’s file</p><div id="uNew"></div></div>
+ </div>
+
+ <div class="pane hide" id="t3">
+  <div class="tiles" id="pTiles"></div>
+  <div class="grid">
+   <div class="card"><h2>Pending reports by profit centre</h2><p class="cap">Team Leader jobs still Booked 7+ days after the audit date</p><div id="pChart"></div>
+    <div id="pUpWrap"><h2 style="margin-top:16px">Average days from audit to report upload</h2><p class="cap">Reports uploaded this week · estimated from the two weekly files</p><div id="pUp"></div></div></div>
+   <div class="card"><h2>By audit month</h2><p class="cap">All resources</p><div id="pAll"></div>
+    <h3>Internal resource</h3><div id="pInt"></div><h3>External resource (ER)</h3><div id="pExt"></div></div>
+  </div>
+  <div class="card"><h2>All pending reports – oldest first</h2><div id="pList"></div></div>
+ </div>
+
+ <div class="pane hide" id="t4">
+  <div class="tiles" id="aTiles"></div>
+  <div class="card"><h2>Unbooked jobs with suggested assessors</h2>
+   <p class="cap">Top 3 per job, ranked on experience with the scheme, history with the client, distance from where they usually work and how busy they are that month.</p>
+   <div class="filters" style="border:0;padding:0;margin:0 0 10px"><label>Region <select id="ar"></select></label></div>
+   <div id="aTable"></div>
+   <p class="note">Qualifications and usual working areas are learnt from the jobs in the uploaded file. Accuracy is checked by hiding who did past jobs and seeing whether the model picks them. A production version would also use the official competence register, home locations and leave calendar.</p>
+  </div>
+ </div>
+</section>
+</div>
+<footer>BSI Workload Portal · prototype by Inova Global Ltd · processing runs entirely in your browser</footer>
+<div id="tip"></div>
+</div>
+<script>/*__XLSX__*/</script>
+<script>window.__REF__=/*__REF__*/null;</script>
+<script>/*__APP__*/</script>
+</body></html>
